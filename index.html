@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HACKER MINDSET // Dark Fire Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN SYSTEM — Dark Fire Security
+   DESIGN_VARIANCE: 8 | MOTION_INTENSITY: 6 | VISUAL_DENSITY: 4
+   Palette: Zinc-950 base · Emerald accent · No neon glows
+   Fonts: Outfit (display) + Geist Mono (code/data)
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --bg-base:    #0c0e11;
+  --bg-surface: #111418;
+  --bg-raised:  #181c23;
+  --bg-hover:   #1e2330;
+  --border:     #232834;
+  --border-mid: #2d3444;
+  --green:      #22c55e;   /* emerald-500 — desaturated, not neon */
+  --green-dim:  #16a34a;
+  --green-mute: rgba(34,197,94,0.12);
+  --green-line: rgba(34,197,94,0.25);
+  --amber:      #d97706;
+  --red:        #ef4444;
+  --blue:       #3b82f6;
+  --purple:     #8b5cf6;
+  --text-hi:    #f0f4f8;
+  --text-md:    #9aa5b4;
+  --text-lo:    #4a5568;
+  --mono:       'Geist Mono', monospace;
+  --display:    'Outfit', sans-serif;
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-base);
+  color: var(--text-md);
+  font-family: var(--display);
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* grain — fixed pseudo, no GPU repaint on scroll */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+/* ══════════════════════════════════
+   HEADER — left-aligned asymmetric
+   ══════════════════════════════════ */
+header {
+  position: sticky; top: 0; z-index: 200;
+  border-bottom: 1px solid var(--border);
+  background: rgba(12,14,17,0.88);
+  backdrop-filter: blur(20px);
+  padding: 0 40px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.hdr-left {
+  display: flex; align-items: baseline; gap: 16px;
+}
+.hdr-wordmark {
+  font-family: var(--mono);
+  font-size: 13px; font-weight: 600;
+  color: var(--green); letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hdr-sep { color: var(--border-mid); font-family: var(--mono); }
+.hdr-sub {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--text-lo);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.hdr-badge {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--green-dim); letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1px solid var(--green-line);
+  padding: 4px 12px;
+  position: relative; overflow: hidden;
+}
+.hdr-badge::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--green-mute);
+  transform: translateX(-100%);
+  animation: badge-scan 4s ease-in-out infinite;
+}
+@keyframes badge-scan {
+  0%,100% { transform: translateX(-100%); }
+  50%      { transform: translateX(100%); }
+}
+
+/* ══════════════════════════════════
+   SHELL — asymmetric 2-col grid
+   ══════════════════════════════════ */
+.shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: calc(100dvh - 60px);
+  align-items: start;
+}
+
+/* ── NAV ── */
+nav {
+  border-right: 1px solid var(--border);
+  background: var(--bg-surface);
+  position: sticky; top: 60px;
+  height: calc(100dvh - 60px);
+  overflow-y: auto;
+  padding: 28px 0 40px;
+}
+nav::-webkit-scrollbar { width: 2px; }
+nav::-webkit-scrollbar-thumb { background: var(--border); }
+
+.nav-group-label {
+  font-family: var(--mono);
+  font-size: 9px; font-weight: 500;
+  color: var(--text-lo); letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 20px 20px 6px; display: block;
+}
+.nav-group-label:first-child { padding-top: 0; }
+
+.nav-btn {
+  all: unset; cursor: pointer;
+  width: 100%;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 20px;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--text-lo);
+  border-left: 2px solid transparent;
+  transition: color 0.18s var(--ease-out),
+              background 0.18s var(--ease-out),
+              border-color 0.18s var(--ease-out);
+  position: relative;
+}
+.nav-btn:hover { color: var(--text-md); background: var(--bg-hover); }
+.nav-btn.active {
+  color: var(--green);
+  border-left-color: var(--green);
+  background: var(--green-mute);
+}
+.nav-idx {
+  font-size: 9px; color: var(--text-lo);
+  min-width: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.nav-btn.active .nav-idx { color: var(--green-dim); }
+
+.nav-footer {
+  padding: 32px 20px 0;
+  font-family: var(--mono); font-size: 9px;
+  color: var(--text-lo); line-height: 1.8;
+  letter-spacing: 0.04em;
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+}
+
+/* ══════════════════════════════════
+   MAIN — generous left offset
+   ══════════════════════════════════ */
+main {
+  padding: 48px 56px 80px 56px;
+  max-width: 920px;
+}
+
+/* ── SECTION SYSTEM ── */
+.section { display: none; }
+.section.active { display: block; animation: section-in 0.35s var(--ease-out) both; }
+@keyframes section-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SECTION HEADER — asymmetric left-aligned ── */
+.sec-header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 32px;
+  margin-bottom: 40px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+}
+.sec-index {
+  font-family: var(--mono); font-size: 64px; font-weight: 700;
+  color: var(--border-mid); line-height: 1;
+  letter-spacing: -0.04em;
+  user-select: none;
+}
+.sec-title-col {}
+.sec-kicker {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  color: var(--green-dim); letter-spacing: 0.14em; text-transform: uppercase;
+  margin-bottom: 6px; display: block;
+}
+.sec-title {
+  font-family: var(--display); font-size: 36px; font-weight: 800;
+  color: var(--text-hi); letter-spacing: -0.03em; line-height: 1.05;
+  margin-bottom: 10px;
+}
+.sec-desc { font-size: 14px; color: var(--text-lo); max-width: 60ch; }
+
+/* ── TYPOGRAPHY ── */
+h2 {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  color: var(--green); letter-spacing: 0.14em; text-transform: uppercase;
+  margin: 36px 0 14px;
+}
+h3 {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--amber); letter-spacing: 0.1em; text-transform: uppercase;
+  margin: 24px 0 10px;
+}
+p { color: var(--text-md); margin-bottom: 14px; line-height: 1.7; }
+strong { color: var(--text-hi); font-weight: 500; }
+
+/* ── DIVIDER ── */
+hr.div { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+/* ══════════════════════════════════
+   COMPONENTS
+   ══════════════════════════════════ */
+
+/* SPOTLIGHT CARD — border illuminates toward cursor */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 20px 22px;
+  margin: 16px 0;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s var(--ease-out);
+}
+.card:hover { border-color: var(--border-mid); }
+.card::before {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(34,197,94,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+}
+.card:hover::before { opacity: 1; }
+
+.card-l-green  { border-left: 2px solid var(--green); }
+.card-l-amber  { border-left: 2px solid var(--amber); }
+.card-l-red    { border-left: 2px solid var(--red); }
+.card-l-blue   { border-left: 2px solid var(--blue); }
+.card-l-purple { border-left: 2px solid var(--purple); }
+
+.card-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  margin-bottom: 10px; display: block;
+}
+.card-l-green  .card-label { color: var(--green); }
+.card-l-amber  .card-label { color: var(--amber); }
+.card-l-red    .card-label { color: var(--red); }
+.card-l-blue   .card-label { color: var(--blue); }
+.card-l-purple .card-label { color: var(--purple); }
+
+/* QUOTE BLOCK */
+.quote {
+  padding: 18px 24px;
+  margin: 20px 0;
+  border-left: 2px solid var(--green-dim);
+  background: linear-gradient(90deg, var(--green-mute), transparent 80%);
+  position: relative;
+}
+.quote-text {
+  font-family: var(--display); font-size: 16px; font-weight: 400;
+  color: var(--text-hi); font-style: italic; line-height: 1.6;
+  margin-bottom: 8px;
+}
+.quote-attr {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--text-lo); letter-spacing: 0.06em;
+}
+
+/* TERMINAL */
+.term {
+  background: #080a0d;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 20px 20px 18px;
+  margin: 18px 0;
+  position: relative;
+  font-family: var(--mono); font-size: 12px;
+  line-height: 1.7;
+  overflow: hidden;
+}
+.term::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, var(--green-dim), transparent 60%);
+  opacity: 0.6;
+}
+.term-dots {
+  display: flex; gap: 5px; margin-bottom: 14px;
+}
+.term-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border-mid);
+}
+.term-dot:nth-child(1) { background: #ef4444; opacity: 0.7; }
+.term-dot:nth-child(2) { background: #d97706; opacity: 0.7; }
+.term-dot:nth-child(3) { background: #22c55e; opacity: 0.7; }
+.t-ps  { color: var(--green-dim); }
+.t-cmd { color: var(--text-hi); }
+.t-out { color: var(--text-lo); display: block; padding-left: 18px; }
+.t-cmt { color: #2d3d2d; }
+.t-line { display: block; margin-bottom: 2px; }
+
+/* PILLAR GRID — 2-col asymmetric */
+.pillar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px; margin: 16px 0;
+}
+.pillar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 18px;
+  transition: border-color 0.2s var(--ease-out),
+              background  0.2s var(--ease-out);
+}
+.pillar:hover { border-color: var(--border-mid); background: var(--bg-raised); }
+.pillar-icon {
+  width: 28px; height: 28px;
+  margin-bottom: 10px;
+  color: var(--green-dim);
+}
+.pillar-icon svg { width: 100%; height: 100%; }
+.pillar-name {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  color: var(--text-hi); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.pillar-body { font-size: 12px; color: var(--text-lo); line-height: 1.6; }
+
+/* KILL CHAIN — vertical linked steps */
+.chain { margin: 18px 0; display: flex; flex-direction: column; }
+.chain-step {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 0 20px;
+  position: relative;
+}
+.chain-step + .chain-step { margin-top: 0; }
+.chain-spine {
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 4px;
+}
+.chain-num {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  color: var(--text-lo);
+  width: 28px; height: 28px;
+  border: 1px solid var(--border-mid);
+  border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.chain-step:hover .chain-num {
+  color: var(--green); border-color: var(--green-dim);
+  background: var(--green-mute);
+}
+.chain-line {
+  width: 1px; flex: 1;
+  background: var(--border);
+  min-height: 20px;
+}
+.chain-step:last-child .chain-line { display: none; }
+.chain-body {
+  padding: 4px 0 24px;
+}
+.chain-title {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  color: var(--text-hi); letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.chain-desc { font-size: 12px; color: var(--text-lo); line-height: 1.6; max-width: 64ch; }
+
+/* PHASE GRID — masonry-ish 2-col, varied heights */
+.phase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px; margin: 16px 0;
+}
+.phase-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 3px; padding: 16px 18px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.phase-card:hover { border-color: var(--border-mid); background: var(--bg-raised); }
+.phase-code {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  color: var(--text-lo); letter-spacing: 0.14em; text-transform: uppercase;
+  margin-bottom: 8px; display: block;
+}
+.phase-name {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  color: var(--green); letter-spacing: 0.06em; margin-bottom: 6px;
+}
+.phase-body { font-size: 12px; color: var(--text-lo); line-height: 1.6; }
+
+/* DATA TABLE */
+.dtable { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 12px; }
+.dtable th {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-lo); padding: 8px 12px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.dtable td {
+  padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.03);
+  vertical-align: top; color: var(--text-md);
+}
+.dtable tr:hover td { background: var(--bg-hover); }
+.dtable td.hi { color: var(--text-hi); font-family: var(--mono); font-size: 11px; }
+.dtable td.acc { color: var(--green-dim); font-family: var(--mono); font-size: 11px; }
+.dtable td.danger { color: var(--red); font-size: 11px; }
+
+/* CHECKLIST */
+.cklist { list-style: none; margin: 12px 0; }
+.cklist li {
+  padding: 7px 0 7px 22px; position: relative;
+  font-size: 13px; color: var(--text-md);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.cklist li::before {
+  content: '›'; position: absolute; left: 4px;
+  color: var(--green-dim); font-weight: 700; font-size: 14px;
+}
+
+/* CIA TRIAD — horizontal 3-col divide */
+.triad {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  margin: 18px 0;
+  border: 1px solid var(--border); border-radius: 3px;
+  overflow: hidden;
+}
+.triad-item {
+  padding: 20px 18px;
+  border-right: 1px solid var(--border);
+  transition: background 0.2s;
+}
+.triad-item:last-child { border-right: none; }
+.triad-item:hover { background: var(--bg-raised); }
+.triad-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  margin-bottom: 8px; display: block;
+}
+.triad-body { font-size: 12px; color: var(--text-lo); line-height: 1.6; }
+
+/* TAGS */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.tag {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 2px;
+}
+.tag-g { background: var(--green-mute); color: var(--green-dim); border: 1px solid var(--green-line); }
+.tag-a { background: rgba(217,119,6,0.1); color: var(--amber); border: 1px solid rgba(217,119,6,0.2); }
+.tag-b { background: rgba(59,130,246,0.1); color: var(--blue); border: 1px solid rgba(59,130,246,0.2); }
+.tag-p { background: rgba(139,92,246,0.1); color: var(--purple); border: 1px solid rgba(139,92,246,0.2); }
+
+/* PROGRESS */
+.prog-block { margin: 10px 0; }
+.prog-row-labels {
+  display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 10px; color: var(--text-lo);
+  margin-bottom: 5px;
+}
+.prog-row-labels span:last-child { color: var(--green-dim); }
+.prog-track { height: 2px; background: var(--bg-raised); border-radius: 1px; overflow: hidden; }
+.prog-fill {
+  height: 100%; background: var(--green-dim); border-radius: 1px;
+  transform-origin: left;
+  animation: prog-grow 1.2s var(--ease-out) both;
+}
+@keyframes prog-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* SCRAMBLE TEXT — JS driven */
+.scramble { display: inline; }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  .shell { grid-template-columns: 1fr; }
+  nav { position: relative; top: 0; height: auto; border-right: none; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; padding: 12px 0; }
+  .nav-group-label { display: none; }
+  .nav-btn { width: auto; padding: 6px 14px; border-left: none; border-bottom: 2px solid transparent; font-size: 10px; }
+  .nav-btn.active { border-bottom-color: var(--green); border-left-color: transparent; }
+  main { padding: 28px 20px 60px; }
+  .sec-header { grid-template-columns: 1fr; }
+  .sec-index { font-size: 40px; margin-bottom: 8px; }
+  .sec-title { font-size: 26px; }
+  .pillar-grid, .triad { grid-template-columns: 1fr; }
+  .triad-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .phase-grid { grid-template-columns: 1fr; }
+  .chain-step { grid-template-columns: 36px 1fr; }
+  header { padding: 0 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="hdr-left">
+    <span class="hdr-wordmark">Dark Fire Security</span>
+    <span class="hdr-sep">/</span>
+    <span class="hdr-sub">Hacker Mindset · Field Manual</span>
+  </div>
+  <div class="hdr-badge">Operator Guide</div>
+</header>
+
+<!-- ═══════════ SHELL ═══════════ -->
+<div class="shell">
+
+<!-- NAV -->
+<nav id="nav">
+  <span class="nav-group-label">Foundation</span>
+  <button class="nav-btn active" onclick="show('s0',this)"><span class="nav-idx">00</span>Hacker Mindset</button>
+  <button class="nav-btn" onclick="show('s1',this)"><span class="nav-idx">01</span>Attack Methodology</button>
+  <button class="nav-btn" onclick="show('s2',this)"><span class="nav-idx">02</span>Recon &amp; OSINT</button>
+  <span class="nav-group-label">Attack Surface</span>
+  <button class="nav-btn" onclick="show('s3',this)"><span class="nav-idx">03</span>Enumeration</button>
+  <button class="nav-btn" onclick="show('s4',this)"><span class="nav-idx">04</span>Exploitation</button>
+  <button class="nav-btn" onclick="show('s5',this)"><span class="nav-idx">05</span>Social Engineering</button>
+  <span class="nav-group-label">Depth</span>
+  <button class="nav-btn" onclick="show('s6',this)"><span class="nav-idx">06</span>Post-Exploitation</button>
+  <button class="nav-btn" onclick="show('s7',this)"><span class="nav-idx">07</span>Defender Mindset</button>
+  <button class="nav-btn" onclick="show('s8',this)"><span class="nav-idx">08</span>Career Application</button>
+  <button class="nav-btn" onclick="show('s9',this)"><span class="nav-idx">09</span>Labs &amp; Stack</button>
+  <div class="nav-footer">
+    darkfiresecurity.com<br>
+    Faith · Technology · Protection<br>
+    © 2025 Dark Fire Security
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+<!-- ══ 00 ══ -->
+<section id="s0" class="section active">
+  <div class="sec-header">
+    <span class="sec-index">00</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 00 · Foundation</span>
+      <h1 class="sec-title" id="title-s0">Hacker Mindset</h1>
+      <p class="sec-desc">The cognitive framework that precedes every tool, technique, and tactic.</p>
+    </div>
+  </div>
+
+  <div class="quote">
+    <p class="quote-text">"Hacking is not about breaking things. It is about understanding systems deeply enough to make them do what they were not designed to do."</p>
+    <span class="quote-attr">— Security community axiom</span>
+  </div>
+
+  <h2>What This Guide Is</h2>
+  <p>A structured walkthrough of how attackers think and operate — not a manual for illegal activity, but the cognitive model used by penetration testers, red teamers, SOC analysts, and threat hunters. For your Security+ path and SOC career goal, this is not optional knowledge. <strong>You cannot detect what you do not understand.</strong></p>
+
+  <hr class="div"/>
+  <h2>Six Core Mindset Pillars</h2>
+  <div class="pillar-grid">
+    <div class="pillar">
+      <div class="pillar-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </div>
+      <div class="pillar-name">Curiosity Over Rules</div>
+      <div class="pillar-body">Hackers ask "why does this work?" and "what happens if I do this instead?" — not just follow instructions. They break assumptions by testing them.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </div>
+      <div class="pillar-name">Systems Thinking</div>
+      <div class="pillar-body">Every system has components, interfaces, and trust boundaries. Hackers map these mentally before touching anything — they see the full attack surface.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </div>
+      <div class="pillar-name">Chain Exploitation</div>
+      <div class="pillar-body">One finding rarely suffices. Attackers link a weak password + an exposed port + a misconfigured permission into a full compromise chain.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="pillar-name">Assumed Identity</div>
+      <div class="pillar-body">What does a legitimate user look like? Attackers blend in by understanding normal behavior patterns and mimicking them precisely.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="pillar-name">Minimum Footprint</div>
+      <div class="pillar-body">Skilled attackers do only what is necessary. Noise equals detection. They operate with patience and precision, not brute force.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.18-4.57"/></svg>
+      </div>
+      <div class="pillar-name">Iteration &amp; Pivot</div>
+      <div class="pillar-body">When one path fails, pivot to another. Hackers are methodical — they exhaust paths systematically rather than randomly guessing.</div>
+    </div>
+  </div>
+
+  <hr class="div"/>
+  <h2>The CIA Triad — The Target Model</h2>
+  <p>Everything an attacker does aims to violate one or more of these three properties. Everything a defender does aims to protect them.</p>
+  <div class="triad">
+    <div class="triad-item">
+      <span class="triad-label" style="color:var(--red)">Confidentiality</span>
+      <p class="triad-body">Data readable only by authorized parties. Attackers target via eavesdropping, credential theft, exfiltration. Example: stealing patient records.</p>
+    </div>
+    <div class="triad-item">
+      <span class="triad-label" style="color:var(--amber)">Integrity</span>
+      <p class="triad-body">Data modified only by authorized parties. Attackers target via tampering, MITM, injection. Example: altering a medication dosage record.</p>
+    </div>
+    <div class="triad-item">
+      <span class="triad-label" style="color:var(--blue)">Availability</span>
+      <p class="triad-body">Systems accessible when needed. Attackers target via DoS/DDoS and ransomware. Example: encrypting a hospital's EHR system.</p>
+    </div>
+  </div>
+
+  <hr class="div"/>
+  <h2>Why This Matters for Your Path</h2>
+  <div class="tags">
+    <span class="tag tag-g">Security+ Domain 1</span>
+    <span class="tag tag-g">Threat Intelligence</span>
+    <span class="tag tag-b">SOC Analyst</span>
+    <span class="tag tag-a">HIPAA Environments</span>
+    <span class="tag tag-p">Dark Fire Security</span>
+  </div>
+  <p>At VUMC you are already inside the perimeter — endpoint provisioning, MDM, VDI. A SOC analyst's job is asking "if I were an attacker inside this environment, what would I do next?" — then watching for those exact behaviors. The mindset <em>is</em> the job.</p>
+</section>
+
+<!-- ══ 01 ══ -->
+<section id="s1" class="section">
+  <div class="sec-header">
+    <span class="sec-index">01</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 01 · Framework</span>
+      <h1 class="sec-title">Attack Methodology</h1>
+      <p class="sec-desc">The structured process every skilled attacker follows — and every defender needs to understand.</p>
+    </div>
+  </div>
+
+  <p>Hackers do not just "hack." They follow a repeatable, logical process — which is precisely why defenders can predict and detect them. Two industry-standard frameworks describe this structure.</p>
+
+  <h2>Cyber Kill Chain — Lockheed Martin</h2>
+  <p>Originally modeled after military targeting doctrine, this describes the 7 stages of a targeted intrusion.</p>
+  <div class="chain">
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">01</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Reconnaissance</div>
+        <div class="chain-desc">Passive and active intel gathering. Who is the target? What infrastructure do they run? OSINT, LinkedIn scraping, DNS lookups, and job postings reveal technology stack and employee structure.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">02</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Weaponization</div>
+        <div class="chain-desc">Building or acquiring the attack payload — coupling a remote access trojan with a document exploit. Happens entirely off-network. Defenders cannot see this stage.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">03</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Delivery</div>
+        <div class="chain-desc">Transmitting the weapon. Phishing email, malicious USB, watering hole attack, or exploitation of a public-facing service. First contact with the target environment.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">04</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Exploitation</div>
+        <div class="chain-desc">Triggering the vulnerability. User opens a document, browser visits a malicious page, or an exposed service is exploited. Attacker code now executes on the target system.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">05</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Installation</div>
+        <div class="chain-desc">Establishing persistence. Backdoor dropped, registry key modified, scheduled task created, web shell planted. The attacker wants access that survives reboots.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">06</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">C2 — Command &amp; Control</div>
+        <div class="chain-desc">Establishing a channel home. The implant beacons out to an attacker-controlled server. Traffic often mimics HTTPS or abuses legitimate services (Slack, GitHub, Dropbox) to blend in.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">07</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Actions on Objectives</div>
+        <div class="chain-desc">The actual goal — data exfiltration, ransomware deployment, credential harvesting, or destruction. Every prior stage was infrastructure for this moment.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="div"/>
+  <h2>MITRE ATT&amp;CK Framework</h2>
+  <div class="card card-l-blue">
+    <span class="card-label">Industry Standard for Detection &amp; Response</span>
+    <p>ATT&amp;CK expands the Kill Chain into <strong>14 Tactics</strong>, each containing dozens of specific <strong>Techniques</strong> and <strong>Sub-techniques</strong>. SOC analysts use this to map raw alerts to attacker behavior patterns.</p>
+    <p style="margin:0;font-family:var(--mono);font-size:11px;color:var(--text-lo);line-height:1.8">Recon → Resource Dev → Initial Access → Execution → Persistence → Privilege Escalation → Defense Evasion → Credential Access → Discovery → Lateral Movement → Collection → C2 → Exfiltration → Impact</p>
+  </div>
+  <div class="term">
+    <div class="term-dots"><div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div></div>
+    <span class="t-line"><span class="t-cmt"># SOC analyst thought process on a suspicious alert</span></span>
+    <span class="t-line"><span class="t-ps">alert:</span> <span class="t-cmd">unusual LSASS memory access — WS-042</span></span>
+    <span class="t-out">→ MITRE T1003: OS Credential Dumping</span>
+    <span class="t-out">→ Tactic: Credential Access</span>
+    <span class="t-out">→ Tool likely: Mimikatz or equivalent</span>
+    <span class="t-out">→ Kill Chain Stage: Post-Exploitation (5–6)</span>
+    <span class="t-out">→ Action: Trace backward — how did they reach this point? Find Initial Access.</span>
+  </div>
+
+  <h2>The Attacker vs. Defender Asymmetry</h2>
+  <div class="card card-l-amber">
+    <span class="card-label">The Brutal Reality</span>
+    <p style="margin:0">An attacker only needs to succeed <strong>once</strong>. A defender needs to succeed <strong>every single time</strong>. This is why the hacker mindset matters — understanding attacker options lets defenders prioritize coverage of the most likely and highest-impact paths, rather than chasing every theoretical possibility.</p>
+  </div>
+</section>
+
+<!-- ══ 02 ══ -->
+<section id="s2" class="section">
+  <div class="sec-header">
+    <span class="sec-index">02</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 02 · Intelligence</span>
+      <h1 class="sec-title">Recon &amp; OSINT</h1>
+      <p class="sec-desc">The phase that determines if everything else succeeds. Most failed attacks fail here.</p>
+    </div>
+  </div>
+
+  <div class="quote">
+    <p class="quote-text">"Give me six hours to chop down a tree and I will spend the first four sharpening the axe."</p>
+    <span class="quote-attr">— Attributed to Lincoln — applies 1:1 to penetration testing</span>
+  </div>
+
+  <p>Skilled attackers spend <strong>70–80% of their time in reconnaissance</strong> before touching a target system. This is also the safest phase — it is entirely passive and leaves minimal trace.</p>
+
+  <h2>Passive vs. Active Recon</h2>
+  <div class="pillar-grid">
+    <div class="pillar">
+      <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div>
+      <div class="pillar-name">Passive Recon</div>
+      <div class="pillar-body">No direct contact with target systems. Public data only — DNS, WHOIS, job postings, social media, cached pages, certificate transparency logs. <strong style="color:var(--green)">Nearly undetectable.</strong></div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6l10.7 10.7A1 1 0 0 0 13 16.3V4"/><path d="M22 12A10 10 0 0 0 2 12"/></svg></div>
+      <div class="pillar-name">Active Recon</div>
+      <div class="pillar-body">Direct interaction — port scanning, banner grabbing, web crawling. Faster and richer, but <strong style="color:var(--red)">leaves logs and may trigger alerts.</strong> Done carefully with timing controls.</div>
+    </div>
+  </div>
+
+  <h2>OSINT Targets</h2>
+  <table class="dtable">
+    <tr><th>Target Type</th><th>What Attackers Seek</th><th>Example Tools</th></tr>
+    <tr><td class="hi">DNS / Infrastructure</td><td>Subdomains, IP ranges, mail servers, CDN providers</td><td class="acc">Amass, Subfinder, Shodan, dnsx</td></tr>
+    <tr><td class="hi">People / Employees</td><td>Names, roles, emails, org structure, reporting lines</td><td class="acc">LinkedIn, Hunter.io, theHarvester</td></tr>
+    <tr><td class="hi">Technology Stack</td><td>Web frameworks, CMS, VPN solutions, cloud providers</td><td class="acc">BuiltWith, Wappalyzer, job postings</td></tr>
+    <tr><td class="hi">Leaked Credentials</td><td>Breached email:password pairs for stuffing</td><td class="acc">HIBP, DeHashed, breach databases</td></tr>
+    <tr><td class="hi">Code Repositories</td><td>Hardcoded API keys, internal hostnames, secrets</td><td class="acc">GitHub dorking, TruffleHog, GitLeaks</td></tr>
+    <tr><td class="hi">Physical / Social</td><td>Office locations, badge designs, visitor policies</td><td class="acc">Google Maps, social media, site recon</td></tr>
+  </table>
+
+  <h2>Google Dorking</h2>
+  <p>Using search operators to surface exposed sensitive data. Entirely passive — uses only what search engines have already indexed.</p>
+  <div class="term">
+    <div class="term-dots"><div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div></div>
+    <span class="t-line"><span class="t-cmt"># Exposed login pages</span></span>
+    <span class="t-line"><span class="t-cmd">site:target.com inurl:login</span></span>
+    <span class="t-line" style="margin-top:8px"><span class="t-cmt"># Exposed config files</span></span>
+    <span class="t-line"><span class="t-cmd">site:target.com filetype:env OR filetype:config</span></span>
+    <span class="t-line" style="margin-top:8px"><span class="t-cmt"># Open directory listings</span></span>
+    <span class="t-line"><span class="t-cmd">site:target.com intitle:"index of"</span></span>
+    <span class="t-line" style="margin-top:8px"><span class="t-cmt"># Credentials in public repositories</span></span>
+    <span class="t-line"><span class="t-cmd">site:github.com "target.com" "password" OR "api_key"</span></span>
+  </div>
+
+  <div class="card card-l-green">
+    <span class="card-label">Healthcare OSINT — VUMC Relevance</span>
+    <p style="margin:0">Hospitals are prime OSINT targets. Attackers look for: exposed Citrix/VPN portals, leaked AD credentials in breach databases, oversharing on LinkedIn ("I manage 300 iOS devices via Intune at a major medical center"), and vendor email formats. Your IT field role makes you a high-value spear phishing target.</p>
+  </div>
+</section>
+
+<!-- ══ 03 ══ -->
+<section id="s3" class="section">
+  <div class="sec-header">
+    <span class="sec-index">03</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 03 · Mapping</span>
+      <h1 class="sec-title">Enumeration &amp; Scanning</h1>
+      <p class="sec-desc">Systematically identifying every open door, service, version, and misconfiguration on target systems.</p>
+    </div>
+  </div>
+
+  <p>Once an attacker has a general picture, they shift to <strong>enumeration</strong> — methodically cataloging all reachable services and their versions. This is where passive recon becomes active engagement.</p>
+
+  <h2>Network Scanning Fundamentals</h2>
+  <div class="term">
+    <div class="term-dots"><div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div></div>
+    <span class="t-line"><span class="t-cmt"># Host discovery — live systems only, no port scan</span></span>
+    <span class="t-line"><span class="t-cmd">nmap -sn 192.168.1.0/24</span></span>
+    <span class="t-line" style="margin-top:8px"><span class="t-cmt"># Full port scan with version + default scripts</span></span>
+    <span class="t-line"><span class="t-cmd">nmap -sV -sC -p- 192.168.1.105</span></span>
+    <span class="t-out">-sV = version detection | -sC = default scripts | -p- = all 65,535 ports</span>
+    <span class="t-line" style="margin-top:8px"><span class="t-cmt"># OS fingerprinting via TCP/IP stack behavior</span></span>
+    <span class="t-line"><span class="t-cmd">nmap -O --osscan-guess 192.168.1.105</span></span>
+  </div>
+
+  <h2>What Attackers Look For on Open Ports</h2>
+  <table class="dtable">
+    <tr><th>Port / Service</th><th>What It Signals to an Attacker</th><th>Primary Vector</th></tr>
+    <tr><td class="hi">22 / SSH</td><td>Remote shell access if credentials are weak or keys are exposed</td><td class="danger">Brute force, leaked private keys</td></tr>
+    <tr><td class="hi">445 / SMB</td><td>File shares, lateral movement, legacy protocol vulnerabilities</td><td class="danger">EternalBlue, relay attacks, share enum</td></tr>
+    <tr><td class="hi">3389 / RDP</td><td>Remote desktop — direct GUI access if credentials are valid</td><td class="danger">Brute force, BlueKeep, stuffing</td></tr>
+    <tr><td class="hi">80 / 443 / HTTP</td><td>Web application attack surface — widest possible entry</td><td class="danger">SQLi, XSS, file upload, IDOR</td></tr>
+    <tr><td class="hi">1433 / MSSQL</td><td>Direct database access with potential command execution</td><td class="danger">Default creds, injection, xp_cmdshell</td></tr>
+    <tr><td class="hi">5985 / WinRM</td><td>PowerShell remoting — stealthy lateral movement channel</td><td class="danger">Credential abuse, Evil-WinRM</td></tr>
+  </table>
+
+  <div class="card card-l-amber">
+    <span class="card-label">The Signal-to-Noise Problem</span>
+    <p style="margin:0">A Nessus scan on a hospital network might produce 10,000 findings. The attacker's job — and the SOC analyst's job — is identical: identify which vulnerabilities are <strong>actually reachable, chainable, and impactful</strong>. This is threat modeling. Everything else is noise.</p>
+  </div>
+</section>
+
+<!-- ══ 04 ══ -->
+<section id="s4" class="section">
+  <div class="sec-header">
+    <span class="sec-index">04</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 04 · Execution</span>
+      <h1 class="sec-title">Exploitation Fundamentals</h1>
+      <p class="sec-desc">How attackers turn vulnerabilities into access — the categories, not the exploit code.</p>
+    </div>
+  </div>
+
+  <p>Understanding vulnerability <em>categories</em> — not specific exploit code — gives you the defender's intuition for what to watch and prioritize.</p>
+
+  <h2>Core Vulnerability Classes</h2>
+
+  <div class="card card-l-red">
+    <span class="card-label">Injection Attacks</span>
+    <p>Attacker-controlled input is interpreted as code rather than data. The application trusts input it should not.</p>
+    <p><strong>SQL Injection:</strong> <span style="font-family:var(--mono);font-size:11px;color:var(--green-dim)">username = admin' OR '1'='1</span> — makes the query always evaluate true, bypassing authentication.</p>
+    <p><strong>Command Injection:</strong> <span style="font-family:var(--mono);font-size:11px;color:var(--green-dim)">filename = report.pdf; cat /etc/passwd</span> — appends shell commands to an application function.</p>
+    <p style="margin:0"><strong>XSS:</strong> JavaScript injected into a page other users view — steals cookies, hijacks sessions, redirects to phishing pages.</p>
+  </div>
+
+  <div class="card card-l-amber">
+    <span class="card-label">Authentication &amp; Authorization Flaws</span>
+    <p><strong>Broken Auth:</strong> Weak passwords, missing MFA, predictable session tokens.</p>
+    <p><strong>IDOR:</strong> Changing <span style="font-family:var(--mono);font-size:11px;color:var(--green-dim)">user_id=1042</span> to <span style="font-family:var(--mono);font-size:11px;color:var(--green-dim)">user_id=1041</span> in a URL to access another user's data. No authentication bypass required — just parameter tampering.</p>
+    <p style="margin:0"><strong>Privilege Escalation:</strong> A low-privilege user abusing a misconfigured permission to gain admin or root access.</p>
+  </div>
+
+  <div class="card card-l-blue">
+    <span class="card-label">Memory Corruption</span>
+    <p><strong>Buffer Overflow:</strong> Writing more data into a buffer than it can hold, overwriting adjacent memory including return addresses. Allows arbitrary code execution at the CPU level.</p>
+    <p style="margin:0">These underpin some of the most consequential exploits — EternalBlue (MS17-010, WannaCry) was a buffer overflow in SMBv1.</p>
+  </div>
+
+  <div class="card card-l-purple">
+    <span class="card-label">Misconfiguration Exploitation</span>
+    <p>Not all exploitation requires bugs. Default credentials, open S3 buckets, exposed admin panels, and overly permissive firewall rules are configuration vulnerabilities — and often the path of least resistance.</p>
+    <p style="margin:0">In enterprise environments this is frequently the fastest path in. A misconfigured Intune policy or an exposed VDI endpoint is accessible without any exploit code.</p>
+  </div>
+
+  <h2>Conceptual: SQL Injection Walk-through</h2>
+  <div class="term">
+    <div class="term-dots"><div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div></div>
+    <span class="t-line"><span class="t-cmt"># Query the application builds from user input</span></span>
+    <span class="t-line"><span class="t-cmd">SELECT * FROM users WHERE username='input' AND password='input'</span></span>
+    <span class="t-line" style="margin-top:8px"><span class="t-cmt"># Attacker supplies this as the username field</span></span>
+    <span class="t-line"><span class="t-cmd">admin'--</span></span>
+    <span class="t-line" style="margin-top:8px"><span class="t-cmt"># Resulting query</span></span>
+    <span class="t-line"><span class="t-cmd">SELECT * FROM users WHERE username='admin'--' AND password='anything'</span></span>
+    <span class="t-out">-- comments out the password check entirely. Authenticated as admin.</span>
+  </div>
+</section>
+
+<!-- ══ 05 ══ -->
+<section id="s5" class="section">
+  <div class="sec-header">
+    <span class="sec-index">05</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 05 · Human Layer</span>
+      <h1 class="sec-title">Social Engineering</h1>
+      <p class="sec-desc">Technical controls stop technical attacks. Social engineering bypasses all of them.</p>
+    </div>
+  </div>
+
+  <div class="quote">
+    <p class="quote-text">"You can spend a million dollars on firewalls and it is wasted if someone gives their password to a voice on the phone claiming to be from IT."</p>
+    <span class="quote-attr">— Kevin Mitnick</span>
+  </div>
+
+  <h2>Cialdini's Six Principles — Weaponized</h2>
+  <p>Originally from sales and persuasion research, these psychological principles are systematically weaponized by attackers:</p>
+  <table class="dtable">
+    <tr><th>Principle</th><th>Attack Application</th><th>Example</th></tr>
+    <tr><td class="hi">Authority</td><td>Impersonate IT, HR, leadership, or vendors</td><td>"This is the IT helpdesk. Your account has been flagged for suspicious activity."</td></tr>
+    <tr><td class="hi">Urgency</td><td>Pressure target to act before thinking</td><td>"Your VPN access terminates in 60 minutes if you do not verify now."</td></tr>
+    <tr><td class="hi">Social Proof</td><td>Fabricate consensus to lower resistance</td><td>"Everyone in your department already completed this security update."</td></tr>
+    <tr><td class="hi">Liking</td><td>Build rapport before making the request</td><td>Multi-day LinkedIn relationship building before the attack move</td></tr>
+    <tr><td class="hi">Reciprocity</td><td>Give something first to create obligation</td><td>Helpful tech support conversation → "Just need your credentials to finish this"</td></tr>
+    <tr><td class="hi">Commitment</td><td>Small agreements escalate into large ones</td><td>Small favors over time → larger access requests</td></tr>
+  </table>
+
+  <h2>Attack Vectors</h2>
+  <div class="phase-grid">
+    <div class="phase-card">
+      <span class="phase-code">Vector 01</span>
+      <div class="phase-name">Phishing</div>
+      <div class="phase-body">Mass email lures. Credential harvesting pages, malicious attachments. Spear phishing is the targeted version using personal details gathered in recon.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Vector 02</span>
+      <div class="phase-name">Vishing</div>
+      <div class="phase-body">Voice phishing. Caller ID spoofing. Pretexting as IT support, a vendor, or authority figure. Often more effective than email — people are trained to distrust links, not voices.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Vector 03</span>
+      <div class="phase-name">Smishing</div>
+      <div class="phase-body">SMS phishing. Higher trust baseline than email for many users. "Your password reset request — verify here." Short links obscure the destination.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Vector 04</span>
+      <div class="phase-name">Baiting</div>
+      <div class="phase-body">Infected USB drives left in parking lots. Labels like "EMPLOYEE SALARIES 2025" exploit curiosity. Insider threat research shows 60%+ insertion rates.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Vector 05</span>
+      <div class="phase-name">Tailgating</div>
+      <div class="phase-body">Physical intrusion by following authorized personnel through a secure door. Courtesy is the vulnerability — people hold doors for others carrying equipment.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Vector 06</span>
+      <div class="phase-name">Pretexting</div>
+      <div class="phase-body">Fabricating a complete scenario to manipulate targets. "I am from your health insurance provider — verifying your enrollment for the new fiscal year."</div>
+    </div>
+  </div>
+
+  <div class="card card-l-red">
+    <span class="card-label">VUMC-Specific Risk Profile</span>
+    <p style="margin:0">Healthcare workers are specifically targeted because they are time-pressured, have high-value data access (PHI, credentials), and the consequence of ignoring a "critical system alert" feels severe. An attacker spoofing an Epic Systems support email to a nurse station is exploiting exactly that operational pressure. Your role in field IT makes you a plausible impersonation target for other staff.</p>
+  </div>
+</section>
+
+<!-- ══ 06 ══ -->
+<section id="s6" class="section">
+  <div class="sec-header">
+    <span class="sec-index">06</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 06 · Inside the Perimeter</span>
+      <h1 class="sec-title">Post-Exploitation</h1>
+      <p class="sec-desc">What attackers do after they are inside — and what SOC analysts race to detect.</p>
+    </div>
+  </div>
+
+  <p>By the time post-exploitation is underway, perimeter controls have already failed. The SOC analyst's job is to detect and respond before the attacker reaches their final objective.</p>
+
+  <h2>The Post-Exploitation Sequence</h2>
+  <div class="chain">
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">A</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Establish Persistence</div>
+        <div class="chain-desc">Ensure access survives reboots. Registry run keys, scheduled tasks, new local admin accounts, startup scripts, web shells on servers. Goal: maintain access even if the original entry point is patched.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">B</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Privilege Escalation</div>
+        <div class="chain-desc">Standard user → Administrator → Domain Admin. Tools: WinPEAS, LinPEAS, PowerUp. Targets: misconfigured services, unpatched local vulnerabilities, token impersonation, weak service permissions.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">C</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Internal Discovery</div>
+        <div class="chain-desc">Map the internal network. Who else is on this segment? Where are the servers? Where is Active Directory? Where are the file shares and databases? Build a picture before moving.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">D</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Credential Harvesting</div>
+        <div class="chain-desc">Dump password hashes via LSASS memory (Mimikatz), extract from browser stores, scrape process memory, or abuse Kerberoasting in Active Directory environments. Credentials open every subsequent door.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">E</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Lateral Movement</div>
+        <div class="chain-desc">Move to other systems using harvested credentials. Pass-the-Hash, Pass-the-Ticket, RDP, PsExec, WMI, Evil-WinRM. Goal: reach a domain controller or the system hosting target data.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">F</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Actions on Objectives</div>
+        <div class="chain-desc">Exfiltrate data via C2 or cloud services, deploy ransomware, destroy logs, or maintain long-term persistent access for espionage. Every prior step was setup for this moment.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Living Off the Land (LotL)</h2>
+  <div class="card card-l-blue">
+    <span class="card-label">The Modern Attacker's Preference</span>
+    <p>Rather than dropping custom malware (which AV signatures might catch), sophisticated attackers use tools already present on the system — <strong>PowerShell, WMI, certutil, regsvr32, mshta, rundll32</strong> — all legitimate Windows binaries being abused for malicious purposes.</p>
+    <p style="margin:0">This is why behavioral detection (EDR, UEBA) matters more than signature-based AV. The <em>behavior</em> is malicious even when the <em>tool</em> is legitimate.</p>
+  </div>
+  <div class="term">
+    <div class="term-dots"><div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div></div>
+    <span class="t-line"><span class="t-cmt"># Suspicious PowerShell — encoded command — always investigate</span></span>
+    <span class="t-line"><span class="t-cmd">powershell.exe -enc SQBFAFgAIAAoAE4AZQB3AC...</span></span>
+    <span class="t-out">→ Decode: usually a download cradle or credential dumper</span>
+    <span class="t-out">→ MITRE T1059.001: PowerShell</span>
+    <span class="t-line" style="margin-top:10px"><span class="t-cmt"># certutil abused as a decoder — LOLBin technique</span></span>
+    <span class="t-line"><span class="t-cmd">certutil.exe -decode payload.txt payload.exe</span></span>
+    <span class="t-out">→ MITRE T1140: Deobfuscate/Decode Files or Information</span>
+  </div>
+</section>
+
+<!-- ══ 07 ══ -->
+<section id="s7" class="section">
+  <div class="sec-header">
+    <span class="sec-index">07</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 07 · Defensive Application</span>
+      <h1 class="sec-title">Defender Mindset</h1>
+      <p class="sec-desc">Applying attacker knowledge to detection, response, and architecture.</p>
+    </div>
+  </div>
+
+  <p>You cannot build a detection rule for something you do not understand. The hacker mindset is the foundation for every defensive role — not just offensive security.</p>
+
+  <h2>Defense-in-Depth Layers</h2>
+  <div class="phase-grid">
+    <div class="phase-card">
+      <span class="phase-code">Layer 01</span>
+      <div class="phase-name">Perimeter</div>
+      <div class="phase-body">Firewalls, IDS/IPS, WAF. Reduce externally reachable attack surface. Not sufficient alone.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Layer 02</span>
+      <div class="phase-name">Endpoint</div>
+      <div class="phase-body">AV, EDR, application whitelisting, patch management. Stop execution at the host level.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Layer 03</span>
+      <div class="phase-name">Identity</div>
+      <div class="phase-body">MFA, PAM, least privilege, JIT access. Credential compromise should not equal full access.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Layer 04</span>
+      <div class="phase-name">Network</div>
+      <div class="phase-body">VLAN segmentation, microsegmentation, zero trust. Limit how far lateral movement can reach.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Layer 05</span>
+      <div class="phase-name">Data</div>
+      <div class="phase-body">Encryption at rest and in transit, DLP, classification. Exfiltrated data should be unusable.</div>
+    </div>
+    <div class="phase-card">
+      <span class="phase-code">Layer 06</span>
+      <div class="phase-name">Visibility</div>
+      <div class="phase-body">SIEM, UEBA, log aggregation, threat hunting. You can only respond to what you can see.</div>
+    </div>
+  </div>
+
+  <h2>SOC Analyst Mental Model on Every Alert</h2>
+  <ul class="cklist">
+    <li>Map the alert to a <strong>MITRE ATT&amp;CK technique</strong> immediately — this determines triage priority</li>
+    <li>Ask: what <strong>kill chain stage</strong> is this? Early (recon, delivery) or late (lateral movement, C2)?</li>
+    <li><strong>Correlate</strong> — is this alert isolated or part of a pattern across hosts, accounts, or timeframes?</li>
+    <li><strong>Reconstruct backward</strong> — how did the attacker reach this point? Trace back to Initial Access</li>
+    <li><strong>Scope the blast radius</strong> — how many systems has this actor touched? What data was reachable?</li>
+    <li>Execute: <strong>Contain → Eradicate → Recover → Post-Incident Review</strong></li>
+  </ul>
+
+  <h2>Threat Modeling Your Own Environment</h2>
+  <div class="card card-l-green">
+    <span class="card-label">Practical Exercise — VUMC Threat Model</span>
+    <p>Ask these questions about systems you interact with daily:</p>
+    <ul class="cklist">
+      <li>What is the most sensitive data reachable from a compromised nurse station endpoint?</li>
+      <li>If an Intune-enrolled iOS device were re-enrolled with a forged MDM profile, what access would it inherit?</li>
+      <li>If a VMware Horizon session were hijacked mid-session on a WOW cart, what could the attacker see or modify?</li>
+      <li>What does a legitimate Pegasus CI login look like vs. a credential-stuffed anomalous one?</li>
+    </ul>
+    <p style="margin:0">This is threat modeling — the highest-leverage defensive skill you can build right now, applicable to your work today.</p>
+  </div>
+</section>
+
+<!-- ══ 08 ══ -->
+<section id="s8" class="section">
+  <div class="sec-header">
+    <span class="sec-index">08</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 08 · Career</span>
+      <h1 class="sec-title">Career Application</h1>
+      <p class="sec-desc">Translating this into Security+, SOC role readiness, and Dark Fire consulting.</p>
+    </div>
+  </div>
+
+  <h2>Security+ SY0-701 Domain Mapping</h2>
+  <div class="prog-block">
+    <div class="prog-row-labels"><span>Domain 1: Threats, Attacks &amp; Vulnerabilities</span><span>Modules 01–05</span></div>
+    <div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>
+  </div>
+  <div class="prog-block">
+    <div class="prog-row-labels"><span>Domain 2: Technologies &amp; Tools</span><span>Modules 03, 06, 07</span></div>
+    <div class="prog-track"><div class="prog-fill" style="width:80%"></div></div>
+  </div>
+  <div class="prog-block">
+    <div class="prog-row-labels"><span>Domain 3: Architecture &amp; Design</span><span>Module 07</span></div>
+    <div class="prog-track"><div class="prog-fill" style="width:62%"></div></div>
+  </div>
+  <div class="prog-block">
+    <div class="prog-row-labels"><span>Domain 4: Identity &amp; Access Management</span><span>Modules 04, 06</span></div>
+    <div class="prog-track"><div class="prog-fill" style="width:72%"></div></div>
+  </div>
+  <div class="prog-block">
+    <div class="prog-row-labels"><span>Domain 5: Risk Management</span><span>Modules 00, 07</span></div>
+    <div class="prog-track"><div class="prog-fill" style="width:50%"></div></div>
+  </div>
+
+  <hr class="div"/>
+  <h2>SOC Tier 1 — Daily Application</h2>
+  <table class="dtable">
+    <tr><th>Skill From This Guide</th><th>How It Functions in a SOC Role</th></tr>
+    <tr><td class="hi">Kill Chain + ATT&amp;CK</td><td>Map every alert to a tactic and technique — determines investigation priority and response playbook</td></tr>
+    <tr><td class="hi">Recon Awareness</td><td>Recognize unusual DNS queries, external scanning patterns, OSINT-style lookups against your infrastructure</td></tr>
+    <tr><td class="hi">Exploitation Knowledge</td><td>Read CVE advisories and understand actual exploitability and patch prioritization — not just CVSS scores</td></tr>
+    <tr><td class="hi">Social Engineering</td><td>Triage phishing reports accurately, run tabletop exercises, train end users with real attack scenarios</td></tr>
+    <tr><td class="hi">Post-Exploitation</td><td>Correlate lateral movement events in SIEM across hosts, accounts, and time — build the full picture</td></tr>
+    <tr><td class="hi">Defender Mindset</td><td>Threat hunt proactively — look for indicators of compromise rather than waiting for alerts to fire</td></tr>
+  </table>
+
+  <hr class="div"/>
+  <h2>Dark Fire Security — Consulting Application</h2>
+  <div class="card card-l-purple">
+    <span class="card-label">Small Business Service Offering</span>
+    <p>Every module in this guide is a direct service for Middle Tennessee clients:</p>
+    <ul class="cklist">
+      <li><strong>OSINT audit</strong> — what does an attacker see about your farm, shop, or practice online?</li>
+      <li><strong>Social engineering training</strong> — your landscaping and trades background makes this credible in ways a corporate consultant cannot match</li>
+      <li><strong>Threat modeling</strong> — where are the most likely attack paths for a 5-person operation with a shared inbox and a QuickBooks login?</li>
+      <li><strong>Phishing simulation</strong> — send a test campaign, measure click rate, train on real results</li>
+    </ul>
+    <p style="margin:0">Your credibility: you understand the technical attack path <em>and</em> the operational reality of a small business. That combination is genuinely rare.</p>
+  </div>
+</section>
+
+<!-- ══ 09 ══ -->
+<section id="s9" class="section">
+  <div class="sec-header">
+    <span class="sec-index">09</span>
+    <div class="sec-title-col">
+      <span class="sec-kicker">Module 09 · Hands-On</span>
+      <h1 class="sec-title">Labs &amp; Skill Stack</h1>
+      <p class="sec-desc">Build these skills in controlled, owned environments. Proof of work is what gets you hired.</p>
+    </div>
+  </div>
+
+  <div class="card card-l-red">
+    <span class="card-label">Critical Rule</span>
+    <p style="margin:0">Every exercise below is performed against <strong>isolated environments you own or have explicit written permission to test.</strong> These skills applied without authorization are illegal. The discipline of doing it right in the lab is what makes you trustworthy in a real role.</p>
+  </div>
+
+  <h2>Practice Platforms</h2>
+  <table class="dtable">
+    <tr><th>Platform</th><th>Focus Area</th><th>Cost</th></tr>
+    <tr><td class="hi">TryHackMe</td><td>Guided learning paths — SOC Analyst path is directly relevant to your goal</td><td class="acc">Free / $14 mo</td></tr>
+    <tr><td class="hi">Hack The Box</td><td>Realistic machines — intermediate/advanced, strong for portfolio write-ups</td><td class="acc">Free / $14 mo</td></tr>
+    <tr><td class="hi">BlueTeamLabs Online</td><td>SOC-specific — log analysis, SIEM triage, incident response scenarios</td><td class="acc">Free / $15 mo</td></tr>
+    <tr><td class="hi">DVWA / WebGoat</td><td>Intentionally vulnerable web apps — run locally via Docker for web exploit practice</td><td class="acc">Free</td></tr>
+    <tr><td class="hi">PicoCTF</td><td>CTF challenges covering binary, web, crypto, and forensics fundamentals</td><td class="acc">Free</td></tr>
+  </table>
+
+  <h2>Your Hardware Mapped to Skills</h2>
+  <div class="card card-l-green">
+    <span class="card-label">Current Lab — Skill Mapping</span>
+    <ul class="cklist">
+      <li><strong>Kali Linux (Lenovo Yoga)</strong> — Recon (Amass, theHarvester), network scanning (nmap, masscan), exploitation practice against your own VMs</li>
+      <li><strong>Ubuntu Server / Optiplex — Server1</strong> — Deploy DVWA or VulnHub targets; run Wazuh SIEM to practice log-based detection</li>
+      <li><strong>Jetson Orin Nano Super</strong> — Run local LLMs for CTF assistance; experiment with AI-assisted log correlation</li>
+      <li><strong>Tailscale mesh</strong> — You are already running zero-trust network architecture that enterprises pay significant money to implement</li>
+    </ul>
+  </div>
+
+  <h2>Recommended Study Sequence</h2>
+  <div class="chain">
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">1</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Finish Security+ SY0-701</div>
+        <div class="chain-desc">This guide covers Domains 1–2 conceptually. Apply it to exam scenarios — everything here should make exam questions feel like familiar ground, not abstract memorization.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">2</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Daily Lab Habit</div>
+        <div class="chain-desc">One TryHackMe room or one BlueTeamLabs challenge per day. Consistency at 30 minutes daily beats a marathon session once a week. Reps build pattern recognition.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">3</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">SIEM Deployment on Server1</div>
+        <div class="chain-desc">Deploy Wazuh. Forward logs from your other machines. Build custom detection rules. This becomes the centerpiece of your portfolio — a real, working security operations setup.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">4</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">Document Everything</div>
+        <div class="chain-desc">Every lab walk-through becomes a write-up on GitHub or your Dark Fire site. Documented proof of work is what gets you hired when competing against candidates who have the same certs.</div>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="chain-spine"><div class="chain-num">5</div><div class="chain-line"></div></div>
+      <div class="chain-body">
+        <div class="chain-title">CySA+ After Security+</div>
+        <div class="chain-desc">CySA+ is purpose-built for exactly what this guide covers — behavioral analytics, threat hunting, incident response workflow. It is the natural next certification in your path toward the VUMC SOC.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="div"/>
+  <div class="card card-l-green">
+    <span class="card-label">Closing</span>
+    <p>The hacker mindset is not a set of tools. It is a way of engaging with systems. You already have it more than you realize. Every time you provisioned a device and asked "what happens if I do this instead?" — that is it. Every time you worked around a broken workflow in the field — that is it.</p>
+    <p style="margin:0">The frameworks in this guide — Kill Chain, ATT&amp;CK, CIA Triad, OSINT methodology — are vocabularies for what you are already doing intuitively. Make it deliberate.</p>
+  </div>
+  <div class="tags" style="margin-top:24px">
+    <span class="tag tag-g">darkfiresecurity.com</span>
+    <span class="tag tag-b">TryHackMe: thechancecumming</span>
+    <span class="tag tag-a">Faith · Technology · Protection</span>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+/* ── SECTION SWITCHER ── */
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── SPOTLIGHT CARD MOUSE TRACKING ── */
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.card').forEach(card => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+});
+
+/* ── TEXT SCRAMBLE on section title ── */
+const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@&%';
+function scramble(el, finalText) {
+  let iter = 0;
+  const total = finalText.length * 3;
+  const interval = setInterval(() => {
+    el.textContent = finalText.split('').map((ch, i) => {
+      if (i < Math.floor(iter / 3)) return ch;
+      return ch === ' ' ? ' ' : chars[Math.floor(Math.random() * chars.length)];
+    }).join('');
+    iter++;
+    if (iter > total) { el.textContent = finalText; clearInterval(interval); }
+  }, 28);
+}
+
+/* Run scramble on each section show */
+const origShow = window.show;
+window.show = function(id, btn) {
+  origShow(id, btn);
+  const title = document.querySelector('#' + id + ' .sec-title');
+  if (title) scramble(title, title.textContent);
+};
+
+/* Init scramble on load */
+window.addEventListener('DOMContentLoaded', () => {
+  const title = document.querySelector('#s0 .sec-title');
+  if (title) scramble(title, title.textContent);
+});
+</script>
+</body>
+</html>
